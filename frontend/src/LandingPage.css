@@ -1,0 +1,1263 @@
+/* =========================================
+   TRADEBRIDGE — PREMIUM IVORY / NAVY / AMBER
+========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --tb-cream: #fff8ef;
+  --tb-cream-deep: #f7eee2;
+  --tb-navy: #142847;
+  --tb-navy-light: #243e64;
+  --tb-amber: #f2a23a;
+  --tb-amber-deep: #df8522;
+  --tb-text: #142847;
+  --tb-muted: #647085;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.tb-landing {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+
+  background:
+    radial-gradient(
+      ellipse at 75% 48%,
+      rgba(225, 208, 188, 0.32),
+      transparent 35%
+    ),
+    linear-gradient(
+      115deg,
+      #fff9f1 0%,
+      #f8f0e7 50%,
+      #f3e9dd 100%
+    );
+
+  color: var(--tb-navy);
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* =========================================
+   BACKGROUND DECORATION
+========================================= */
+
+.tb-bg-orb {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.tb-bg-orb-top {
+  width: 420px;
+  height: 420px;
+  top: -245px;
+  right: -135px;
+
+  background: rgba(242, 162, 58, 0.09);
+}
+
+.tb-bg-orb-bottom {
+  width: 420px;
+  height: 420px;
+  bottom: -290px;
+  left: -220px;
+
+  background: rgba(20, 40, 71, 0.06);
+}
+
+.tb-bg-dots {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  pointer-events: none;
+  z-index: -1;
+
+  background-image: radial-gradient(
+    rgba(20, 40, 71, 0.32) 2px,
+    transparent 2.5px
+  );
+
+  background-size: 24px 24px;
+}
+
+.tb-dots-top {
+  top: 40px;
+  left: 38px;
+}
+
+.tb-dots-bottom {
+  right: 38px;
+  bottom: 45px;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.tb-nav {
+  width: min(1380px, 91%);
+  height: 112px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-bottom: 1px solid rgba(20, 40, 71, 0.12);
+  position: relative;
+  z-index: 10;
+}
+
+/* BRAND */
+
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  text-decoration: none;
+  color: var(--tb-amber-deep);
+
+  flex-shrink: 0;
+}
+
+.tb-logo {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.tb-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tb-brand-name {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1.6px;
+}
+
+.tb-brand-name span {
+  color: var(--tb-amber-deep);
+}
+
+/* NAV LINKS */
+
+.tb-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  margin-left: auto;
+  margin-right: 65px;
+}
+
+.tb-nav-links a {
+  position: relative;
+  text-decoration: none;
+  color: var(--tb-navy);
+
+  font-size: 15px;
+  font-weight: 600;
+
+  transition: color 0.25s ease;
+}
+
+.tb-nav-links a::after {
+  content: "";
+  position: absolute;
+
+  width: 0;
+  height: 2px;
+
+  left: 0;
+  bottom: -8px;
+
+  background: var(--tb-amber);
+  border-radius: 10px;
+
+  transition: width 0.25s ease;
+}
+
+.tb-nav-links a:hover {
+  color: var(--tb-amber-deep);
+}
+
+.tb-nav-links a:hover::after {
+  width: 100%;
+}
+
+/* LOGIN BUTTON */
+
+.tb-nav-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 19px;
+
+  padding: 15px 24px;
+
+  border-radius: 50px;
+  border: 1.5px solid var(--tb-amber);
+
+  background: var(--tb-navy);
+  color: white;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition: all 0.3s ease;
+}
+
+.tb-nav-login span {
+  color: var(--tb-amber);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tb-nav-login:hover {
+  background: var(--tb-amber);
+  color: var(--tb-navy);
+  transform: translateY(-2px);
+}
+
+.tb-nav-login:hover span {
+  color: var(--tb-navy);
+}
+
+/* =========================================
+   HERO LAYOUT
+========================================= */
+
+.tb-hero {
+  width: min(1380px, 91%);
+  margin: auto;
+
+  padding: 72px 0 55px;
+
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+
+  gap: 40px;
+}
+
+/* LEFT SIDE */
+
+.tb-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.tb-tagline {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  margin-bottom: 32px;
+
+  color: var(--tb-navy);
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3.2px;
+}
+
+.tb-tagline-line {
+  display: inline-block;
+  width: 46px;
+  height: 2px;
+  background: var(--tb-amber);
+}
+
+.tb-tagline i {
+  color: var(--tb-amber-deep);
+  font-style: normal;
+}
+
+.tb-hero h1 {
+  margin: 0;
+
+  color: var(--tb-navy);
+
+  font-size: clamp(48px, 5.3vw, 82px);
+  line-height: 1.06;
+
+  letter-spacing: -4px;
+  font-weight: 800;
+}
+
+.tb-hero h1 span {
+  color: var(--tb-amber-deep);
+}
+
+.tb-hero-description {
+  max-width: 580px;
+
+  margin: 27px 0 35px;
+
+  color: #606a79;
+
+  font-size: 17px;
+  line-height: 1.85;
+  font-weight: 500;
+}
+
+/* CTA */
+
+.tb-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+
+  padding: 17px 28px;
+
+  border: 1.5px solid var(--tb-amber);
+  border-radius: 50px;
+
+  background: var(--tb-navy);
+  color: white;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 12px 28px rgba(20, 40, 71, 0.19);
+
+  transition: all 0.3s ease;
+}
+
+.tb-primary-btn span {
+  color: var(--tb-amber);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.tb-primary-btn:hover {
+  background: var(--tb-amber);
+  color: var(--tb-navy);
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 15px 30px rgba(202, 130, 41, 0.23);
+}
+
+.tb-primary-btn:hover span {
+  color: var(--tb-navy);
+}
+
+/* =========================================
+   RIGHT SIDE HERO VISUAL
+========================================= */
+
+.tb-visual {
+  min-height: 530px;
+  position: relative;
+
+  display: grid;
+  place-items: center;
+}
+
+.tb-visual-halo {
+  position: absolute;
+
+  width: 470px;
+  height: 470px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(230, 215, 198, 0.36) 54%,
+    transparent 72%
+  );
+}
+
+/* RINGS */
+
+.tb-visual-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 40, 71, 0.1);
+}
+
+.tb-ring-one {
+  width: 460px;
+  height: 460px;
+}
+
+.tb-ring-two {
+  width: 540px;
+  height: 540px;
+  border-color: rgba(242, 162, 58, 0.15);
+}
+
+/* SCENE */
+
+.tb-business-scene {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  z-index: 2;
+}
+
+/* =========================================
+   ROLE LABELS
+========================================= */
+
+.tb-role-label {
+  position: absolute;
+  top: -45px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 22px;
+
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.88);
+
+  color: var(--tb-navy);
+
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+
+  box-shadow: 0 8px 25px rgba(20, 40, 71, 0.09);
+}
+
+.tb-role-icon {
+  color: var(--tb-navy);
+  font-size: 18px;
+}
+
+/* =========================================
+   RETAILER SHOP
+========================================= */
+
+.tb-business {
+  position: absolute;
+}
+
+/* Retailer positioning */
+
+.tb-retailer {
+  left: 4%;
+  top: 100px;
+  width: 220px;
+}
+
+.tb-store {
+  position: relative;
+  width: 220px;
+  filter: drop-shadow(0 20px 18px rgba(20, 40, 71, 0.14));
+}
+
+/* AWNING ROOF */
+
+.tb-store-roof {
+  height: 48px;
+  position: relative;
+  z-index: 3;
+
+  background: var(--tb-navy);
+
+  border-radius: 12px 12px 3px 3px;
+
+  clip-path: polygon(
+    10% 0,
+    90% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.tb-store-awning {
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+}
+
+.tb-store-awning span {
+  flex: 1;
+  height: 100%;
+}
+
+.tb-store-awning span:nth-child(odd) {
+  background: var(--tb-amber);
+}
+
+.tb-store-awning span:nth-child(even) {
+  background: #fffaf2;
+}
+
+/* STORE FRONT */
+
+.tb-store-body {
+  height: 160px;
+  background: #29466d;
+
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: center;
+
+  padding: 15px 18px 0;
+
+  border: 5px solid var(--tb-navy);
+  border-top: 0;
+}
+
+.tb-store-window {
+  flex: 1;
+  position: relative;
+
+  background: #dce6ef;
+  border: 5px solid #142847;
+  border-radius: 4px;
+
+  overflow: hidden;
+}
+
+.tb-store-shelf {
+  height: 4px;
+  background: var(--tb-navy);
+  margin-top: 38px;
+}
+
+.tb-store-shelf + .tb-store-shelf {
+  margin-top: 38px;
+}
+
+.tb-store-products {
+  position: absolute;
+  top: 14px;
+  left: 10px;
+  right: 10px;
+
+  display: flex;
+  justify-content: space-around;
+  gap: 7px;
+}
+
+.tb-store-products i {
+  width: 18px;
+  height: 23px;
+
+  background: var(--tb-amber);
+  border-radius: 3px 3px 2px 2px;
+
+  border-bottom: 4px solid #d88423;
+}
+
+.tb-store-products i:nth-child(2) {
+  height: 29px;
+  background: #fff4e5;
+}
+
+.tb-store-products i:nth-child(3) {
+  height: 20px;
+}
+
+/* DOOR */
+
+.tb-store-door {
+  width: 54px;
+  background: #f7eee3;
+
+  position: relative;
+  border: 5px solid var(--tb-navy);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+
+.tb-door-knob {
+  position: absolute;
+  right: 7px;
+  top: 55%;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: var(--tb-amber);
+}
+
+/* BASE */
+
+.tb-store-base {
+  height: 17px;
+  width: 240px;
+
+  margin-left: -10px;
+
+  background: var(--tb-navy);
+  border-bottom: 5px solid var(--tb-amber);
+
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+}
+
+/* =========================================
+   DISTRIBUTOR WAREHOUSE
+========================================= */
+
+.tb-distributor {
+  right: 1%;
+  top: 115px;
+  width: 220px;
+}
+
+.tb-warehouse {
+  position: relative;
+  width: 220px;
+  filter: drop-shadow(0 20px 18px rgba(20, 40, 71, 0.15));
+}
+
+/* Warehouse roof */
+
+.tb-warehouse-roof {
+  height: 62px;
+
+  background: #233f65;
+
+  clip-path: polygon(
+    0 35%,
+    50% 0,
+    100% 35%,
+    100% 100%,
+    0 100%
+  );
+
+  position: relative;
+}
+
+.tb-roof-line {
+  position: absolute;
+  top: 17px;
+  left: 28px;
+  right: 28px;
+
+  height: 3px;
+  background: var(--tb-amber);
+
+  transform: skewY(-1deg);
+}
+
+/* Warehouse body */
+
+.tb-warehouse-body {
+  height: 150px;
+
+  background: #29466d;
+
+  border: 4px solid var(--tb-navy);
+  border-top: 0;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 13px;
+
+  padding: 15px;
+}
+
+.tb-warehouse-door {
+  height: 100%;
+  width: 75px;
+
+  border: 4px solid #142847;
+  border-radius: 5px 5px 0 0;
+
+  background: #dbe6ef;
+
+  display: flex;
+  gap: 4px;
+
+  padding: 6px;
+}
+
+.tb-door-panel {
+  flex: 1;
+  background: #b8c9dc;
+  border: 2px solid #29466d;
+}
+
+/* warehouse base */
+
+.tb-warehouse-base {
+  width: 235px;
+  height: 18px;
+
+  margin-left: -7px;
+
+  background: var(--tb-navy);
+  border-bottom: 5px solid var(--tb-amber);
+
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+}
+
+/* =========================================
+   CONNECTING BRIDGE
+========================================= */
+
+.tb-bridge-connection {
+  position: absolute;
+
+  left: 50%;
+  top: 100px;
+
+  transform: translateX(-50%);
+
+  width: 140px;
+  height: 100px;
+}
+
+.tb-bridge-arc {
+  position: absolute;
+
+  width: 110px;
+  height: 110px;
+
+  left: 15px;
+  top: -30px;
+
+  border: 6px solid var(--tb-amber);
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+
+  border-radius: 50%;
+}
+
+.tb-bridge-arrow {
+  position: absolute;
+  right: -4px;
+  top: 34px;
+
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--tb-amber-deep);
+
+  transform: rotate(8deg);
+}
+
+.tb-bridge-dot {
+  position: absolute;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+  background: var(--tb-amber);
+
+  box-shadow: 0 0 0 6px rgba(242, 162, 58, 0.13);
+}
+
+.tb-bridge-dot-one {
+  left: 10px;
+  top: 24px;
+}
+
+.tb-bridge-dot-two {
+  right: 5px;
+  top: 24px;
+}
+
+/* =========================================
+   DECORATIVE BOXES
+========================================= */
+
+.tb-box {
+  position: absolute;
+
+  width: 38px;
+  height: 32px;
+
+  background: #e8b873;
+  border: 2px solid #cf9147;
+
+  z-index: 5;
+}
+
+.tb-box::after {
+  content: "";
+  position: absolute;
+
+  width: 2px;
+  height: 100%;
+
+  left: 50%;
+  top: 0;
+
+  background: #cf9147;
+}
+
+.tb-box-top {
+  position: absolute;
+  width: 100%;
+  height: 10px;
+
+  top: -8px;
+  left: -2px;
+
+  background: #f1cc94;
+  border: 2px solid #cf9147;
+
+  transform: skewY(-15deg);
+}
+
+.tb-box-one {
+  bottom: -8px;
+  left: 56%;
+}
+
+.tb-box-two {
+  bottom: 25px;
+  left: 68%;
+  transform: scale(0.85);
+}
+
+/* =========================================
+   FLOATING MINI CARDS
+========================================= */
+
+.tb-float {
+  position: absolute;
+  z-index: 8;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 14px 19px;
+
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.92);
+
+  color: #314863;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  box-shadow: 0 15px 35px rgba(20, 40, 71, 0.11);
+
+  backdrop-filter: blur(15px);
+}
+
+.tb-float-inventory {
+  top: 50px;
+  right: -10px;
+}
+
+.tb-float-connections {
+  bottom: 50px;
+  left: -20px;
+}
+
+.tb-float-dot {
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background: var(--tb-amber);
+}
+
+.tb-float-check {
+  width: 22px;
+  height: 22px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: #f7ead6;
+  color: #b67a27;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   TRUST STRIP
+========================================= */
+
+.tb-trust-strip {
+  width: min(1100px, 85%);
+  margin: 10px auto 42px;
+
+  min-height: 110px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 25px;
+
+  padding: 22px 38px;
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 80px;
+
+  background: rgba(255, 255, 255, 0.56);
+
+  box-shadow: 0 20px 45px rgba(98, 75, 47, 0.08);
+
+  backdrop-filter: blur(12px);
+}
+
+.tb-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  flex: 1;
+  justify-content: center;
+}
+
+.tb-trust-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+
+  color: var(--tb-amber-deep);
+}
+
+.tb-trust-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tb-trust-item h3 {
+  margin: 0 0 4px;
+
+  color: var(--tb-navy);
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tb-trust-item p {
+  margin: 0;
+
+  color: var(--tb-navy);
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tb-trust-separator {
+  height: 45px;
+  width: 1px;
+
+  background: rgba(20, 40, 71, 0.24);
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.tb-footer {
+  width: min(1380px, 91%);
+  margin: 0 auto;
+
+  padding: 20px 0 25px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-top: 1px solid rgba(20, 40, 71, 0.1);
+
+  color: #7b8492;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+/* =========================================
+   RESPONSIVE — TABLETS
+========================================= */
+
+@media (max-width: 1100px) {
+  .tb-nav {
+    width: 92%;
+  }
+
+  .tb-nav-links {
+    gap: 27px;
+    margin-right: 35px;
+  }
+
+  .tb-hero {
+    width: 92%;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .tb-hero h1 {
+    font-size: clamp(45px, 5.2vw, 64px);
+    letter-spacing: -3px;
+  }
+
+  .tb-visual {
+    transform: scale(0.88);
+  }
+
+  .tb-trust-strip {
+    width: 90%;
+    padding: 22px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE / SMALL TABLET
+========================================= */
+
+@media (max-width: 800px) {
+  .tb-nav {
+    height: auto;
+    min-height: 95px;
+
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding: 18px 0;
+  }
+
+  .tb-brand-name {
+    font-size: 26px;
+  }
+
+  .tb-logo {
+    width: 53px;
+    height: 53px;
+  }
+
+  .tb-nav-links {
+    order: 3;
+
+    width: 100%;
+    margin: 0;
+
+    justify-content: center;
+    gap: 32px;
+
+    padding: 10px 0 5px;
+  }
+
+  .tb-nav-links a {
+    font-size: 13px;
+  }
+
+  .tb-nav-login {
+    padding: 13px 18px;
+  }
+
+  .tb-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+
+    padding: 65px 0 35px;
+  }
+
+  .tb-hero-content {
+    text-align: center;
+  }
+
+  .tb-tagline {
+    justify-content: center;
+  }
+
+  .tb-hero h1 {
+    font-size: clamp(48px, 8vw, 72px);
+    letter-spacing: -3px;
+  }
+
+  .tb-hero-description {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .tb-visual {
+    transform: scale(0.95);
+    min-height: 500px;
+  }
+
+  .tb-trust-strip {
+    border-radius: 28px;
+    flex-wrap: wrap;
+    gap: 25px;
+  }
+
+  .tb-trust-item {
+    min-width: 220px;
+  }
+
+  .tb-trust-separator {
+    display: none;
+  }
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .tb-nav {
+    width: 92%;
+    min-height: 80px;
+  }
+
+  .tb-brand {
+    gap: 8px;
+  }
+
+  .tb-brand-name {
+    font-size: 23px;
+  }
+
+  .tb-logo {
+    width: 45px;
+    height: 45px;
+  }
+
+  .tb-nav-login {
+    font-size: 12px;
+    padding: 11px 13px;
+    gap: 10px;
+  }
+
+  .tb-nav-links {
+    gap: 20px;
+  }
+
+  .tb-nav-links a {
+    font-size: 11px;
+  }
+
+  .tb-hero {
+    padding-top: 50px;
+  }
+
+  .tb-tagline {
+    font-size: 9px;
+    letter-spacing: 2px;
+    gap: 8px;
+    margin-bottom: 23px;
+  }
+
+  .tb-tagline-line {
+    width: 25px;
+  }
+
+  .tb-hero h1 {
+    font-size: 43px;
+    letter-spacing: -2px;
+    line-height: 1.1;
+  }
+
+  .tb-hero-description {
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 0 8px;
+  }
+
+  .tb-primary-btn {
+    padding: 15px 23px;
+    font-size: 13px;
+  }
+
+  .tb-visual {
+    min-height: 400px;
+    transform: scale(0.72);
+    width: 138%;
+    margin-left: -19%;
+  }
+
+  .tb-visual-ring.tb-ring-one {
+    width: 360px;
+    height: 360px;
+  }
+
+  .tb-visual-ring.tb-ring-two {
+    width: 420px;
+    height: 420px;
+  }
+
+  .tb-trust-strip {
+    width: 92%;
+    padding: 25px 16px;
+    margin-top: 0;
+  }
+
+  .tb-trust-item {
+    justify-content: flex-start;
+    min-width: 190px;
+  }
+
+  .tb-trust-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tb-trust-item h3 {
+    font-size: 13px;
+  }
+
+  .tb-trust-item p {
+    font-size: 12px;
+  }
+
+  .tb-footer {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  .tb-dots-top {
+    left: 10px;
+    top: 15px;
+  }
+
+  .tb-dots-bottom {
+    right: 10px;
+    bottom: 20px;
+  }
+}
+.tb-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tb-logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}

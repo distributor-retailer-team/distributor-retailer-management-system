@@ -4,6 +4,7 @@ package com.distributor.retailer.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -21,61 +22,127 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${APP_API_USERNAME}")
-    private String apiUsername;
+        @Value("${APP_API_USERNAME}")
+        private String apiUsername;
 
-    @Value("${APP_API_PASSWORD}")
-    private String apiPassword;
+        @Value("${APP_API_PASSWORD}")
+        private String apiPassword;
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        @Value("${APP_DISTRIBUTOR_USERNAME}")
+        private String distributorUsername;
 
-    @Bean
-    public UserDetailsService userDetailsService(
-            PasswordEncoder passwordEncoder) {
+        @Value("${APP_DISTRIBUTOR_PASSWORD}")
+        private String distributorPassword;
 
-        return new InMemoryUserDetailsManager(
-                User.withUsername(apiUsername)
-                        .password(passwordEncoder.encode(apiPassword))
-                        .roles("USER")
-                        .build());
-    }
+        @Value("${APP_RETAILER_USERNAME}")
+        private String retailerUsername;
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
+        @Value("${APP_RETAILER_PASSWORD}")
+        private String retailerPassword;
 
-        configuration.setAllowedOrigins(
-        List.of(
-                "http://localhost:5173",
-                "http://localhost:5174"
-        ));
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type"));
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        @Bean
+        public UserDetailsService userDetailsService(
+                        PasswordEncoder passwordEncoder) {
 
-        source.registerCorsConfiguration("/**", configuration);
+                return new InMemoryUserDetailsManager(
+                                User.withUsername(apiUsername)
+                                                .password(passwordEncoder.encode(apiPassword))
+                                                .roles("ADMIN")
+                                                .build(),
 
-        return source;
-    }
+                                User.withUsername(distributorUsername)
+                                                .password(passwordEncoder.encode(distributorPassword))
+                                                .roles("DISTRIBUTOR")
+                                                .build(),
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+                                User.withUsername(retailerUsername)
+                                                .password(passwordEncoder.encode(retailerPassword))
+                                                .roles("RETAILER")
+                                                .build());
+        }
 
-        http
-                .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health").permitAll()
-                        .anyRequest().authenticated())
-                .httpBasic(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable());
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
 
-        return http.build();
-    }
+                CorsConfiguration configuration = new CorsConfiguration();
+
+                configuration.setAllowedOrigins(List.of(
+                                "http://localhost:5173",
+                                "http://localhost:5174",
+                                "http://127.0.0.1:5173",
+                                "http://127.0.0.1:5174"));
+
+                configuration.setAllowedMethods(List.of(
+                                "GET", "POST", "PUT", "PATCH",
+                                "DELETE", "OPTIONS"));
+
+                configuration.setAllowedHeaders(List.of("*"));
+
+                configuration.setAllowCredentials(true);
+
+                configuration.setMaxAge(3600L);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+                source.registerCorsConfiguration("/**", configuration);
+
+                return source;
+        }
+
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http) throws Exception {
+
+                http
+                                .cors(Customizer.withDefaults())
+
+                                .csrf(csrf -> csrf.disable())
+
+                                .httpBasic(Customizer.withDefaults())
+
+                                .authorizeHttpRequests(auth -> auth
+
+                                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                                                .requestMatchers("/api/health").permitAll()
+
+                                                .requestMatchers("/api/auth/me")
+                                                .authenticated()
+
+                                                .requestMatchers(HttpMethod.GET, "/api/products/**")
+                                                .hasAnyRole("ADMIN", "DISTRIBUTOR", "RETAILER")
+
+                                                .requestMatchers("/api/products/**")
+                                                .hasAnyRole("ADMIN", "DISTRIBUTOR")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/distributors/**")
+                                                .hasAnyRole("ADMIN", "DISTRIBUTOR", "RETAILER")
+
+                                                .requestMatchers("/api/distributors/**")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/retailers/**")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/connections/request/**")
+                                                .hasRole("RETAILER")
+
+                                                .requestMatchers("/api/connections/incoming")
+                                                .hasRole("DISTRIBUTOR")
+
+                                                .requestMatchers("/api/connections/**")
+                                                .hasAnyRole("DISTRIBUTOR", "RETAILER")
+
+                                                .requestMatchers("/api/orders/**")
+                                                .hasAnyRole("ADMIN", "DISTRIBUTOR", "RETAILER")
+
+                                                .anyRequest().authenticated());
+
+                return http.build();
+        }
 }
