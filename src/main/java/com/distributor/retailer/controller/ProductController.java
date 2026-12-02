@@ -55,6 +55,17 @@ public class ProductController {
         return productService.updateProduct(id, product, authentication);
     }
 
+    // Assign an existing product to a distributor (Admin only)
+    @PutMapping("/{productId}/assign/{distributorId}")
+    public Product assignProductToDistributor(
+            @PathVariable Long productId,
+            @PathVariable Long distributorId,
+            Authentication authentication) {
+
+        return productService.assignProductToDistributor(
+                productId, distributorId, authentication);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(

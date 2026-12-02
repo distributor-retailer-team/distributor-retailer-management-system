@@ -8,6 +8,7 @@ const DISTRIBUTORS_API = "http://localhost:8080/api/distributors";
 const INVENTORY_API = "http://localhost:8080/api/inventory";
 const RETAILERS_API = "http://localhost:8080/api/retailers";
 const ORDERS_API = "http://localhost:8080/api/orders";
+const CONNECTIONS_API = "http://localhost:8080/api/connections";
 
 const emptyProduct = {
   name: "",
@@ -288,7 +289,7 @@ function MetricCard({ title, label, value, subtitle, detail, icon, color, tone }
   );
 }
 export default function App() {
-  const [username, setUsername] = useState("testuser");
+  const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [showLanding, setShowLanding] = useState(true);
@@ -299,6 +300,8 @@ export default function App() {
   const [retailers, setRetailers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [orderSummary, setOrderSummary] = useState({});
+  const [connections, setConnections] = useState([]);
+  const [incomingConnections, setIncomingConnections] = useState([]);
 
   const [inventoryHistory, setInventoryHistory] = useState([]);
   const [lowStockProducts, setLowStockProducts] = useState([]);
@@ -338,10 +341,11 @@ export default function App() {
       headers: { ...headers, ...options.headers }
     });
 
-    if (response.status === 401 || response.status === 403) {
-      throw new Error("Login failed. Check your API username and password.");
-    }
-
+if (response.status === 401 || response.status === 403) {
+  throw new Error(
+    `Authentication failed: ${response.status} at ${url}`
+  );
+}
     if (!response.ok) {
       let message = "Request failed: " + response.status;
       try {
@@ -372,7 +376,11 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const data = await request(DISTRIBUTORS_API);
+      const distributorPromise = request(DISTRIBUTORS_API);
+      const connectionPromise = isRetailer
+        ? request(`${CONNECTIONS_API}/my`)
+        : Promise.resolve(null);
+      const [data, connectionData] = await Promise.all([distributorPromise, connectionPromise]);
       const allDistributors = Array.isArray(data) ? data : [];
       const filtered = query.trim()
         ? allDistributors.filter((item) =>
@@ -382,10 +390,97 @@ export default function App() {
           )
         : allDistributors;
       setDistributors(filtered);
+      if (isRetailer) setConnections(Array.isArray(connectionData) ? connectionData : []);
     } catch (e) {
       setError(e.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadMyConnections(showLoading = true) {
+    if (showLoading) setLoading(true);
+    setError("");
+    try {
+      const data = await request(`${CONNECTIONS_API}/my`);
+      setConnections(Array.isArray(data) ? data : []);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      if (showLoading) setLoading(false);
+    }
+  }
+
+  async function loadDistributorConnections(showLoading = true) {
+    if (showLoading) setLoading(true);
+    setError("");
+    try {
+      const [myData, incomingData] = await Promise.all([
+        request(`${CONNECTIONS_API}/my`),
+        request(`${CONNECTIONS_API}/incoming`)
+      ]);
+      setConnections(Array.isArray(myData) ? myData : []);
+      setIncomingConnections(Array.isArray(incomingData) ? incomingData : []);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      if (showLoading) setLoading(false);
+    }
+  }
+
+  function connectionForDistributor(distributorId) {
+    return connections.find((connection) =>
+      Number(connection.distributor?.id ?? connection.distributorId) === Number(distributorId)
+    );
+  }
+
+  async function sendConnectionRequest(distributorId) {
+    setError("");
+    setNotice("");
+    try {
+      await request(`${CONNECTIONS_API}/request/${distributorId}`, { method: "POST" });
+      setNotice("Connection request sent successfully.");
+      await loadDistributors(search);
+    } catch (e) {
+      await loadDistributors(search);
+      setError(e.message);
+    }
+  }
+
+  async function approveConnection(connectionId) {
+    setError("");
+    setNotice("");
+    try {
+      await request(`${CONNECTIONS_API}/${connectionId}/approve`, { method: "PATCH" });
+      setNotice("Retailer connection approved successfully.");
+      await loadDistributorConnections();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  async function rejectConnection(connectionId) {
+    setError("");
+    setNotice("");
+    try {
+      await request(`${CONNECTIONS_API}/${connectionId}/reject`, { method: "PATCH" });
+      setNotice("Connection request rejected.");
+      await loadDistributorConnections();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  async function removeRetailerConnection(connectionId) {
+    if (!window.confirm("Remove this retailer connection?")) return;
+    setError("");
+    setNotice("");
+    try {
+      await request(`${CONNECTIONS_API}/${connectionId}`, { method: "DELETE" });
+      setNotice("Retailer connection removed.");
+      await loadDistributorConnections();
+    } catch (e) {
+      setError(e.message);
     }
   }
 
@@ -473,21 +568,35 @@ export default function App() {
   setLoading(true);
 
   try {
-    const user = await request("http://localhost:8080/api/auth/me");
+    console.log("FRONTEND USERNAME:", JSON.stringify(username));
+console.log("FRONTEND PASSWORD LENGTH:", password.length);
+console.log("FRONTEND PASSWORD EMPTY:", password.length === 0);
+    const loginHeaders = {
+  "Content-Type": "application/json",
+  Authorization: "Basic " + btoa(username.trim() + ":" + password)
+};
+
+const user = await request("http://localhost:8080/api/auth/me", {
+  headers: loginHeaders
+});
 
     if (!user || !user.role) {
       throw new Error("Unable to identify user role.");
     }
 
-    const data = await request(PRODUCTS_API);
-
+const data = await request(PRODUCTS_API, {
+  headers: loginHeaders
+});
     setCurrentUser(user);
     setProducts(Array.isArray(data) ? data : []);
     setAuthenticated(true);
     setPage("Dashboard");
-  } catch (err) {
-    setError(err.message || "Unable to connect to backend.");
-  } finally {
+  } catch (err)  {
+  console.error("LOGIN ERROR:", err);
+  console.error("LOGIN USERNAME:", JSON.stringify(username));
+  console.error("PASSWORD LENGTH:", password.length);
+  setError(err.message || "Unable to connect to backend.");
+} finally {
     setLoading(false);
   }
 }
@@ -496,6 +605,7 @@ export default function App() {
     if (page === "Dashboard") loadDashboard();
     else if (page === "Products") loadProducts();
     else if (page === "Distributors") loadDistributors("");
+    else if (page === "Connections" && role === "DISTRIBUTOR") loadDistributorConnections();
     else if (page === "Retailers" && role === "ADMIN") loadRetailers("");
     else if (page === "Orders") {
       loadOrders();
@@ -893,7 +1003,7 @@ export default function App() {
   const navItems = isAdmin
     ? [["Dashboard", "▦"], ["Products", "▣"], ["Inventory", "▤"], ["Distributors", "♙"], ["Retailers", "♧"], ["Orders", "⇄"]]
     : isDistributor
-      ? [["Dashboard", "▦"], ["Products", "▣"], ["Inventory", "▤"], ["Orders", "⇄"]]
+      ? [["Dashboard", "▦"], ["Products", "▣"], ["Inventory", "▤"], ["Connections", "⇄"], ["Orders", "⇄"]]
       : [["Dashboard", "▦"], ["Products", "▣"], ["Distributors", "♙"], ["Orders", "⇄"]];
 
   const pageTitles = {
@@ -902,6 +1012,7 @@ export default function App() {
     Inventory: ["Inventory Management", "Track stock movements and inventory health"],
     Distributors: ["Distributor Management", "Manage your distributor network"],
     Retailers: ["Retailer Management", "Manage retailer relationships"],
+    Connections: ["Retailer Connections", "Review incoming requests and manage connected retailers"],
     Orders: ["Order Management", "Monitor your business orders"]
   };
 
@@ -909,6 +1020,7 @@ export default function App() {
     setNotice("");
     if (page === "Dashboard") loadDashboard();
     else if (page === "Distributors") loadDistributors(search);
+    else if (page === "Connections" && isDistributor) loadDistributorConnections();
     else if (page === "Retailers") loadRetailers(search);
     else if (page === "Orders") {
       loadOrders();
@@ -1503,26 +1615,114 @@ return (
               {loading ? <p className="loading-text">Loading distributors...</p> : (
                 <div className="table-wrap">
                   <table>
-                    <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Address</th>{isAdmin && <th>Actions</th>}</tr></thead>
+                    <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Address</th>{isRetailer && <><th>Connection</th><th>Action</th></>}{isAdmin && <th>Actions</th>}</tr></thead>
                     <tbody>
-                      {distributors.map((distributor) => (
-                        <tr key={distributor.id}>
-                          <td><strong className="table-primary-text">{distributor.name}</strong></td>
-                          <td>{distributor.companyName}</td>
-                          <td>{distributor.email}</td>
-                          <td>{distributor.phone || "—"}</td>
-                          <td>{distributor.address || "—"}</td>
-                          {isAdmin && <td className="actions">
-                            <button className="edit-button" onClick={() => editDistributor(distributor)}>Edit</button>
-                            <button className="delete-button" onClick={() => deleteDistributor(distributor.id)}>Delete</button>
-                          </td>}
-                        </tr>
-                      ))}
-                      {distributors.length === 0 && <tr><td colSpan={isAdmin ? 6 : 5} className="empty-state">{search ? "No matching distributors found." : "No distributors yet."}</td></tr>}
+                      {distributors.map((distributor) => {
+                        const connection = isRetailer ? connectionForDistributor(distributor.id) : null;
+                        const connectionStatus = connection?.status || "NOT_CONNECTED";
+                        const statusLabel = connectionStatus === "APPROVED" ? "Connected" : connectionStatus === "PENDING" ? "Request Pending" : connectionStatus === "REJECTED" ? "Rejected" : connectionStatus === "REMOVED" ? "Removed" : "Not connected";
+                        return (
+                          <tr key={distributor.id}>
+                            <td><strong className="table-primary-text">{distributor.name}</strong></td>
+                            <td>{distributor.companyName}</td>
+                            <td>{distributor.email}</td>
+                            <td>{distributor.phone || "—"}</td>
+                            <td>{distributor.address || "—"}</td>
+                            {isRetailer && <>
+                              <td><span className={connectionStatus === "APPROVED" ? "status in-stock" : connectionStatus === "REJECTED" ? "status low" : "status"}>{statusLabel}</span></td>
+                              <td>{connectionStatus === "APPROVED" ? <span className="status in-stock">Ready to order</span> : connectionStatus === "PENDING" ? <button className="secondary-button" type="button" disabled>Pending</button> : <button className="primary-button" type="button" onClick={() => sendConnectionRequest(distributor.id)}>Send Request</button>}</td>
+                            </>}
+                            {isAdmin && <td className="actions">
+                              <button className="edit-button" onClick={() => editDistributor(distributor)}>Edit</button>
+                              <button className="delete-button" onClick={() => deleteDistributor(distributor.id)}>Delete</button>
+                            </td>}
+                          </tr>
+                        );
+                      })}
+                      {distributors.length === 0 && <tr><td colSpan={isAdmin ? 6 : isRetailer ? 7 : 5} className="empty-state">{search ? "No matching distributors found." : "No distributors yet."}</td></tr>}
                     </tbody>
                   </table>
                 </div>
               )}
+            </section>
+          </>
+        )}
+
+        {isDistributor && page === "Connections" && (
+          <>
+            <section className="metrics-grid compact-metrics">
+              <MetricCard icon="◷" label="Pending Requests" value={incomingConnections.length} detail="Awaiting your decision" tone="orange" />
+              <MetricCard icon="✓" label="Connected Retailers" value={connections.filter((item) => item.status === "APPROVED").length} detail="Approved business partners" tone="teal" />
+              <MetricCard icon="↔" label="Total Requests" value={connections.length} detail="All connection records" tone="blue" />
+            </section>
+
+            <section className="content-card table-card">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">INCOMING PARTNERS</span>
+                  <h3>Pending connection requests <span className="count-pill">{incomingConnections.length}</span></h3>
+                  <p>Review retailer details and approve or reject their requests.</p>
+                </div>
+              </div>
+              {loading ? <p className="loading-text">Loading connection requests...</p> : (
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>Retailer</th><th>Owner</th><th>Phone</th><th>Email</th><th>Address</th><th>Requested</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      {incomingConnections.map((connection) => {
+                        const retailer = connection.retailer || {};
+                        return (
+                          <tr key={connection.id}>
+                            <td><strong className="table-primary-text">{retailer.name || connection.retailerName || `Retailer #${retailer.id || connection.retailerId || "—"}`}</strong></td>
+                            <td>{retailer.ownerName || connection.ownerName || "—"}</td>
+                            <td>{retailer.phone || connection.phone || "—"}</td>
+                            <td>{retailer.email || connection.email || "—"}</td>
+                            <td>{retailer.address || connection.address || "—"}</td>
+                            <td>{dateLabel(connection.requestedAt)}</td>
+                            <td className="actions">
+                              <button className="edit-button" type="button" onClick={() => approveConnection(connection.id)}>Approve</button>
+                              <button className="delete-button" type="button" onClick={() => rejectConnection(connection.id)}>Reject</button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {incomingConnections.length === 0 && <tr><td colSpan="7" className="empty-state">No pending connection requests.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="content-card table-card">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">APPROVED PARTNERS</span>
+                  <h3>Connected retailers <span className="count-pill">{connections.filter((item) => item.status === "APPROVED").length}</span></h3>
+                  <p>Retailers who are approved to place orders with your business.</p>
+                </div>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Retailer</th><th>Owner</th><th>Phone</th><th>Email</th><th>Address</th><th>Connected</th><th>Action</th></tr></thead>
+                  <tbody>
+                    {connections.filter((item) => item.status === "APPROVED").map((connection) => {
+                      const retailer = connection.retailer || {};
+                      return (
+                        <tr key={connection.id}>
+                          <td><strong className="table-primary-text">{retailer.name || connection.retailerName || `Retailer #${retailer.id || connection.retailerId || "—"}`}</strong></td>
+                          <td>{retailer.ownerName || connection.ownerName || "—"}</td>
+                          <td>{retailer.phone || connection.phone || "—"}</td>
+                          <td>{retailer.email || connection.email || "—"}</td>
+                          <td>{retailer.address || connection.address || "—"}</td>
+                          <td>{dateLabel(connection.updatedAt || connection.requestedAt)}</td>
+                          <td><button className="delete-button" type="button" onClick={() => removeRetailerConnection(connection.id)}>Remove</button></td>
+                        </tr>
+                      );
+                    })}
+                    {connections.filter((item) => item.status === "APPROVED").length === 0 && <tr><td colSpan="7" className="empty-state">No retailers connected yet. Approve a pending request to build your network.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
             </section>
           </>
         )}

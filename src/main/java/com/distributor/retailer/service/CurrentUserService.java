@@ -1,18 +1,21 @@
 
 package com.distributor.retailer.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.distributor.retailer.entity.UserAccount;
+import com.distributor.retailer.repository.UserAccountRepository;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CurrentUserService {
 
-    @Value("${APP_DISTRIBUTOR_ID:0}")
-    private Long distributorId;
+    private final UserAccountRepository userAccountRepository;
 
-    @Value("${APP_RETAILER_ID:0}")
-    private Long retailerId;
+    public CurrentUserService(
+            UserAccountRepository userAccountRepository) {
+        this.userAccountRepository = userAccountRepository;
+    }
 
     public boolean isAdmin(Authentication authentication) {
         return hasRole(authentication, "ROLE_ADMIN");
@@ -27,26 +30,58 @@ public class CurrentUserService {
     }
 
     public Long getDistributorId(Authentication authentication) {
-        if (!isDistributor(authentication) || distributorId == null || distributorId <= 0) {
+
+        if (!isDistributor(authentication)) {
             throw new IllegalStateException(
-                "Distributor account ID is not configured correctly"
-            );
+                    "Only distributor accounts can access this resource.");
         }
-        return distributorId;
+
+        UserAccount account = getAccount(authentication);
+
+        if (account.getRole() != UserAccount.Role.DISTRIBUTOR
+                || account.getDistributor() == null) {
+            throw new IllegalStateException(
+                    "Distributor account is not linked correctly.");
+        }
+
+        return account.getDistributor().getId();
     }
 
     public Long getRetailerId(Authentication authentication) {
-        if (!isRetailer(authentication) || retailerId == null || retailerId <= 0) {
+
+        if (!isRetailer(authentication)) {
             throw new IllegalStateException(
-                "Retailer account ID is not configured correctly"
-            );
+                    "Only retailer accounts can access this resource.");
         }
-        return retailerId;
+
+        UserAccount account = getAccount(authentication);
+
+        if (account.getRole() != UserAccount.Role.RETAILER
+                || account.getRetailer() == null) {
+            throw new IllegalStateException(
+                    "Retailer account is not linked correctly.");
+        }
+
+        return account.getRetailer().getId();
+    }
+
+    private UserAccount getAccount(Authentication authentication) {
+
+        if (authentication == null
+                || authentication.getName() == null) {
+            throw new IllegalStateException(
+                    "User is not authenticated.");
+        }
+
+        return userAccountRepository
+                .findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Logged-in account was not found."));
     }
 
     private boolean hasRole(Authentication authentication, String role) {
         return authentication != null
-            && authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals(role));
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority -> authority.getAuthority().equals(role));
     }
 }

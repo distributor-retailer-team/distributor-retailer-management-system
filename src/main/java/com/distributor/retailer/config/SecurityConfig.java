@@ -1,17 +1,16 @@
 
 package com.distributor.retailer.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -22,48 +21,21 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-        @Value("${APP_API_USERNAME}")
-        private String apiUsername;
-
-        @Value("${APP_API_PASSWORD}")
-        private String apiPassword;
-
-        @Value("${APP_DISTRIBUTOR_USERNAME}")
-        private String distributorUsername;
-
-        @Value("${APP_DISTRIBUTOR_PASSWORD}")
-        private String distributorPassword;
-
-        @Value("${APP_RETAILER_USERNAME}")
-        private String retailerUsername;
-
-        @Value("${APP_RETAILER_PASSWORD}")
-        private String retailerPassword;
-
         @Bean
         public PasswordEncoder passwordEncoder() {
                 return new BCryptPasswordEncoder();
         }
 
         @Bean
-        public UserDetailsService userDetailsService(
+        public AuthenticationProvider authenticationProvider(
+                        UserDetailsService userDetailsService,
                         PasswordEncoder passwordEncoder) {
 
-                return new InMemoryUserDetailsManager(
-                                User.withUsername(apiUsername)
-                                                .password(passwordEncoder.encode(apiPassword))
-                                                .roles("ADMIN")
-                                                .build(),
+                DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 
-                                User.withUsername(distributorUsername)
-                                                .password(passwordEncoder.encode(distributorPassword))
-                                                .roles("DISTRIBUTOR")
-                                                .build(),
+                provider.setPasswordEncoder(passwordEncoder);
 
-                                User.withUsername(retailerUsername)
-                                                .password(passwordEncoder.encode(retailerPassword))
-                                                .roles("RETAILER")
-                                                .build());
+                return provider;
         }
 
         @Bean
@@ -82,9 +54,7 @@ public class SecurityConfig {
                                 "DELETE", "OPTIONS"));
 
                 configuration.setAllowedHeaders(List.of("*"));
-
                 configuration.setAllowCredentials(true);
-
                 configuration.setMaxAge(3600L);
 
                 UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -96,23 +66,24 @@ public class SecurityConfig {
 
         @Bean
         public SecurityFilterChain securityFilterChain(
-                        HttpSecurity http) throws Exception {
+                        HttpSecurity http,
+                        AuthenticationProvider authenticationProvider) throws Exception {
 
-                http
-                                .cors(Customizer.withDefaults())
+                http.authenticationProvider(authenticationProvider);
 
+                http.cors(Customizer.withDefaults())
                                 .csrf(csrf -> csrf.disable())
-
                                 .httpBasic(Customizer.withDefaults())
-
                                 .authorizeHttpRequests(auth -> auth
 
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                                                 .requestMatchers("/api/health").permitAll()
 
-                                                .requestMatchers("/api/auth/me")
-                                                .authenticated()
+                                                .requestMatchers("/api/auth/me").authenticated()
+
+                                                .requestMatchers("/api/accounts/**")
+                                                .hasRole("ADMIN")
 
                                                 .requestMatchers(HttpMethod.GET, "/api/products/**")
                                                 .hasAnyRole("ADMIN", "DISTRIBUTOR", "RETAILER")
