@@ -1,3 +1,4 @@
+
 package com.distributor.retailer.repository;
 
 import com.distributor.retailer.entity.Product;
@@ -20,6 +21,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByNameContainingIgnoreCaseOrSkuContainingIgnoreCase(
             String name, String sku);
+
+    List<Product> findByDistributorId(Long distributorId);
+
+    List<Product> findByDistributorIdAndNameContainingIgnoreCaseOrDistributorIdAndSkuContainingIgnoreCase(
+            Long distributorId1,
+            String name,
+            Long distributorId2,
+            String sku);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Product p WHERE p.id = :id")

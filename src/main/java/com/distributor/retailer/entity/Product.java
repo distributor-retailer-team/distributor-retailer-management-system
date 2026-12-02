@@ -1,6 +1,7 @@
 
 package com.distributor.retailer.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -29,19 +30,23 @@ public class Product {
     private String sku;
 
     @NotNull
-    @DecimalMin(value = "0.01", message = "Price must be greater than zero")
+    @DecimalMin(value = "0.01")
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
     @NotNull
-    @PositiveOrZero(message = "Stock cannot be negative")
+    @PositiveOrZero
     @Column(nullable = false)
     private Integer stockQuantity = 0;
 
     @NotNull
-    @PositiveOrZero(message = "Minimum stock cannot be negative")
+    @PositiveOrZero
     @Column(nullable = false)
     private Integer minimumStockLevel = 5;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "distributor_id")
+    private Distributor distributor;
 
     public Product() {
     }
@@ -88,5 +93,14 @@ public class Product {
 
     public void setMinimumStockLevel(Integer minimumStockLevel) {
         this.minimumStockLevel = minimumStockLevel;
+    }
+
+    @JsonIgnore
+    public Distributor getDistributor() {
+        return distributor;
+    }
+
+    public void setDistributor(Distributor distributor) {
+        this.distributor = distributor;
     }
 }
