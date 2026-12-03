@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import LandingPage from "./LandingPage.jsx";
 
+const API_BASE_URL = "https://software-advertiser-majority-fighting.trycloudflare.com";
 
-const PRODUCTS_API = "http://localhost:8080/api/products";
-const DISTRIBUTORS_API = "http://localhost:8080/api/distributors";
-const INVENTORY_API = "http://localhost:8080/api/inventory";
-const RETAILERS_API = "http://localhost:8080/api/retailers";
-const ORDERS_API = "http://localhost:8080/api/orders";
-const CONNECTIONS_API = "http://localhost:8080/api/connections";
+const PRODUCTS_API = `${API_BASE_URL}/api/products`;
+const DISTRIBUTORS_API = `${API_BASE_URL}/api/distributors`;
+const INVENTORY_API = `${API_BASE_URL}/api/inventory`;
+const RETAILERS_API = `${API_BASE_URL}/api/retailers`;
+const ORDERS_API = `${API_BASE_URL}/api/orders`;
+const CONNECTIONS_API = `${API_BASE_URL}/api/connections`;
 
 const emptyProduct = {
   name: "",
@@ -576,7 +577,7 @@ console.log("FRONTEND PASSWORD EMPTY:", password.length === 0);
   Authorization: "Basic " + btoa(username.trim() + ":" + password)
 };
 
-const user = await request("http://localhost:8080/api/auth/me", {
+const user = await request(`${API_BASE_URL}/api/auth/me`, {
   headers: loginHeaders
 });
 
