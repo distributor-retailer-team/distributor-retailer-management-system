@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import LandingPage from "./LandingPage.jsx";
 
-const API_BASE_URL = "https://software-advertiser-majority-fighting.trycloudflare.com";
+const API_BASE_URL = "https://solar-achievements-sells-feelings.trycloudflare.com";
 
 const PRODUCTS_API = `${API_BASE_URL}/api/products`;
 const DISTRIBUTORS_API = `${API_BASE_URL}/api/distributors`;
